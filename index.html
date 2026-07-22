@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SarahOS — Interactive Portfolio</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    
+    <div id="os" class="wp-xp">
+        
+        <!-- BOOT SCREEN -->
+        <div id="boot">
+            <div id="boot-logo">
+                <div id="boot-flag">
+                    <div></div><div></div><div></div><div></div>
+                </div>
+                <h1>SarahOS</h1>
+            </div>
+            <p>Starting Windows...</p>
+            <div id="boot-progress">
+                <div id="boot-bar"></div>
+            </div>
+        </div>
+        
+        <!-- WALLPAPER -->
+        <div id="wp"></div>
+        
+        <!-- DESKTOP -->
+        <div id="desktop" style="display:none">
+            <div class="icons-col">
+                <!-- Icons rendered by JS -->
+            </div>
+        </div>
+        
+        
+        
+        <!-- START MENU -->
+        <div id="start-menu">
+            <div class="sm-banner">
+                <div class="sm-avatar">👩</div>
+                <div>
+                    <div class="sm-name">Sara</div>
+                    <div class="sm-role">Designer · Developer</div>
+                </div>
+            </div>
+            <div class="sm-cols">
+                <div class="sm-left">
+                    <div class="sm-item" onclick="openWindow('readme')">📄 README.txt</div>
+                    <div class="sm-item" onclick="openWindow('websites')">🌐 Websites</div>
+                    <div class="sm-item" onclick="openWindow('posters')">🎨 Posters</div>
+                    <div class="sm-item" onclick="openWindow('apps')">📱 Apps</div>
+                    <div class="sm-sep-h"></div>
+                </div>
+                <div class="sm-right">
+                    <div class="sm-item" onclick="openWindow('about')">👤 About Me</div>
+                    <div class="sm-item" onclick="openWindow('resume')">📋 Resume</div>
+                    <div class="sm-item" onclick="openWindow('skills')">💻 Skills</div>
+                    <div class="sm-item" onclick="openWindow('contact')">📧 Contact</div>
+                    <div class="sm-sep-h"></div>
+                    <div class="sm-item" onclick="openWindow('settings')">⚙️ Settings</div>
+                </div>
+            </div>
+            <div class="sm-footer">
+                <button class="sm-footer-btn" onclick="shutDown()">🔴 Shut Down</button>
+            </div>
+        </div>
+        
+        <!-- TASKBAR -->
+        <div id="taskbar" style="display:none">
+            <div id="taskbar-bg"></div>
+            
+            <button id="start-btn" onclick="toggleStartMenu()">
+                <div id="start-icon">
+                    <svg viewBox="0 0 16 16" width="16" height="16">
+                        <rect x="0" y="0" width="7" height="7" fill="#e74c3c" rx="1"/>
+                        <rect x="9" y="0" width="7" height="7" fill="#27ae60" rx="1"/>
+                        <rect x="0" y="9" width="7" height="7" fill="#3498db" rx="1"/>
+                        <rect x="9" y="9" width="7" height="7" fill="#f39c12" rx="1"/>
+                    </svg>
+                </div>
+                <span>start</span>
+            </button>
+            
+            <div id="tb-apps"></div>
+            
+            <div id="tb-sys">
+                <div class="quick-launch">
+                    <span class="ql-icon" title="Show Desktop">🖥️</span>
+                    <span class="ql-icon" title="Internet Explorer">🌐</span>
+                    <span class="ql-icon" title="Outlook Express">📧</span>
+                </div>
+                
+                <span class="sys-ico" title="Volume">🔊</span>
+                <span class="sys-ico" title="Network">📶</span>
+                
+                <button class="contact-btn" onclick="openWindow('contact')" title="Contact Me">
+                    ✉ Contact
+                </button>
+                
+                <div id="clock-container">
+                    <div id="clock"></div>
+                    <div id="date"></div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

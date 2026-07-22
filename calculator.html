@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #ece9d8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .calculator {
+            background: #ece9d8;
+            padding: 6px;
+            border-radius: 4px;
+            border: 1px solid #004080;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            width: 220px;
+        }
+        
+        .calc-titlebar {
+            background: linear-gradient(180deg, #6ab1f5 0%, #2575d8 8%, #1c5ecb 50%, #1a57c4 100%);
+            padding: 2px 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            border-radius: 2px 2px 0 0;
+        }
+        
+        .calc-titlebar span {
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        .calc-display {
+            background: #fff;
+            border: 1px solid #7f9db9;
+            padding: 4px 8px;
+            text-align: right;
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+        
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+        }
+        
+        .calc-btn {
+            padding: 8px 0;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid #7f9db9;
+            border-radius: 2px;
+            cursor: pointer;
+            background: linear-gradient(180deg, #ffffff 0%, #e8edf5 100%);
+            color: #000;
+            text-align: center;
+            transition: all 0.05s ease;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+        
+        .calc-btn:hover {
+            background: linear-gradient(180deg, #e8edf5 0%, #d0d8e8 100%);
+        }
+        
+        .calc-btn:active {
+            background: linear-gradient(180deg, #b0c0d8 0%, #90a8c8 100%);
+            transform: scale(0.96);
+        }
+        
+        .calc-btn.operator {
+            background: linear-gradient(180deg, #f0f4ff 0%, #d0d8f0 100%);
+            color: #004080;
+        }
+        
+        .calc-btn.operator:hover {
+            background: linear-gradient(180deg, #d0d8f0 0%, #b0c0e0 100%);
+        }
+        
+        .calc-btn.equals {
+            background: linear-gradient(180deg, #4a90e2 0%, #2060c0 100%);
+            color: #fff;
+            border-color: #1050a0;
+        }
+        
+        .calc-btn.equals:hover {
+            background: linear-gradient(180deg, #5aa0f2 0%, #3070d0 100%);
+        }
+        
+        .calc-btn.equals:active {
+            background: linear-gradient(180deg, #2060c0 0%, #1050a0 100%);
+        }
+        
+        .calc-btn.span2 {
+            grid-column: span 2;
+        }
+        
+        .calc-btn.span3 {
+            grid-column: span 3;
+        }
+        
+        .calc-memory {
+            display: flex;
+            gap: 2px;
+            margin-bottom: 2px;
+        }
+        
+        .calc-memory .calc-btn {
+            font-size: 10px;
+            padding: 4px 0;
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="calc-titlebar">
+            <span>Calculator</span>
+        </div>
+        <div class="calc-display" id="calc-display">0</div>
+        
+        <div class="calc-memory">
+            <button class="calc-btn" onclick="calcMemory('MC')">MC</button>
+            <button class="calc-btn" onclick="calcMemory('MR')">MR</button>
+            <button class="calc-btn" onclick="calcMemory('MS')">MS</button>
+            <button class="calc-btn" onclick="calcMemory('M+')">M+</button>
+        </div>
+        
+        <div class="calc-grid">
+            <button class="calc-btn operator" onclick="calcInput('(')">(</button>
+            <button class="calc-btn operator" onclick="calcInput(')')">)</button>
+            <button class="calc-btn operator" onclick="calcInput('%')">%</button>
+            <button class="calc-btn operator" onclick="calcInput('÷')">÷</button>
+            
+            <button class="calc-btn" onclick="calcInput('7')">7</button>
+            <button class="calc-btn" onclick="calcInput('8')">8</button>
+            <button class="calc-btn" onclick="calcInput('9')">9</button>
+            <button class="calc-btn operator" onclick="calcInput('×')">×</button>
+            
+            <button class="calc-btn" onclick="calcInput('4')">4</button>
+            <button class="calc-btn" onclick="calcInput('5')">5</button>
+            <button class="calc-btn" onclick="calcInput('6')">6</button>
+            <button class="calc-btn operator" onclick="calcInput('−')">−</button>
+            
+            <button class="calc-btn" onclick="calcInput('1')">1</button>
+            <button class="calc-btn" onclick="calcInput('2')">2</button>
+            <button class="calc-btn" onclick="calcInput('3')">3</button>
+            <button class="calc-btn operator" onclick="calcInput('+')">+</button>
+            
+            <button class="calc-btn span2" onclick="calcInput('0')">0</button>
+            <button class="calc-btn" onclick="calcInput('.')">.</button>
+            <button class="calc-btn equals" onclick="calcResult()">=</button>
+            
+            <button class="calc-btn span3" onclick="calcClear()" style="background:linear-gradient(180deg,#f0d0d0 0%,#d0a0a0 100%);">C</button>
+            <button class="calc-btn" onclick="calcBackspace()" style="font-size:12px;">⌫</button>
+        </div>
+    </div>
+    
+    <script>
+        var calcDisplay = document.getElementById('calc-display');
+        var calcMemory = 0;
+        var calcExpression = '';
+        var calcResultShown = false;
+        
+        function calcInput(value) {
+            if (calcResultShown) {
+                if (value >= '0' && value <= '9') {
+                    calcExpression = '';
+                } else if (value === '.') {
+                    calcExpression = '0';
+                }
+                calcResultShown = false;
+            }
+            
+            // Handle operators
+            var operators = ['+', '−', '×', '÷'];
+            if (operators.includes(value)) {
+                // Replace last operator if any
+                var lastChar = calcExpression.slice(-1);
+                if (operators.includes(lastChar)) {
+                    calcExpression = calcExpression.slice(0, -1);
+                }
+            }
+            
+            calcExpression += value;
+            updateDisplay();
+        }
+        
+        function calcClear() {
+            calcExpression = '';
+            calcDisplay.textContent = '0';
+            calcResultShown = false;
+        }
+        
+        function calcBackspace() {
+            if (calcResultShown) {
+                calcClear();
+                return;
+            }
+            calcExpression = calcExpression.slice(0, -1);
+            if (calcExpression === '') {
+                calcDisplay.textContent = '0';
+            } else {
+                updateDisplay();
+            }
+        }
+        
+        function calcResult() {
+            try {
+                var expression = calcExpression;
+                // Replace display symbols with JavaScript equivalents
+                expression = expression.replace(/×/g, '*');
+                expression = expression.replace(/÷/g, '/');
+                expression = expression.replace(/−/g, '-');
+                
+                var result = Function('"use strict"; return (' + expression + ')')();
+                
+                if (!isFinite(result)) {
+                    calcDisplay.textContent = 'Error';
+                    return;
+                }
+                
+                // Round to avoid floating point issues
+                if (typeof result === 'number' && !Number.isInteger(result)) {
+                    result = parseFloat(result.toFixed(10));
+                }
+                
+                calcDisplay.textContent = result;
+                calcExpression = String(result);
+                calcResultShown = true;
+            } catch(e) {
+                calcDisplay.textContent = 'Error';
+            }
+        }
+        
+        function calcMemory(action) {
+            var current = parseFloat(calcDisplay.textContent) || 0;
+            
+            switch(action) {
+                case 'MC':
+                    calcMemory = 0;
+                    break;
+                case 'MR':
+                    calcDisplay.textContent = calcMemory;
+                    calcExpression = String(calcMemory);
+                    calcResultShown = true;
+                    break;
+                case 'MS':
+                    calcMemory = current;
+                    break;
+                case 'M+':
+                    calcMemory += current;
+                    break;
+            }
+        }
+        
+        function updateDisplay() {
+            var display = calcExpression || '0';
+            // Limit display length
+            if (display.length > 20) {
+                display = display.slice(-20);
+            }
+            calcDisplay.textContent = display;
+        }
+        
+        // Keyboard support
+        document.addEventListener('keydown', function(e) {
+            var key = e.key;
+            
+            if (key >= '0' && key <= '9') {
+                calcInput(key);
+                e.preventDefault();
+            } else if (key === '.') {
+                calcInput('.');
+                e.preventDefault();
+            } else if (key === '+') {
+                calcInput('+');
+                e.preventDefault();
+            } else if (key === '-') {
+                calcInput('−');
+                e.preventDefault();
+            } else if (key === '*') {
+                calcInput('×');
+                e.preventDefault();
+            } else if (key === '/') {
+                calcInput('÷');
+                e.preventDefault();
+            } else if (key === 'Enter' || key === '=') {
+                calcResult();
+                e.preventDefault();
+            } else if (key === 'Backspace') {
+                calcBackspace();
+                e.preventDefault();
+            } else if (key === 'Escape') {
+                calcClear();
+                e.preventDefault();
+            } else if (key === '(') {
+                calcInput('(');
+                e.preventDefault();
+            } else if (key === ')') {
+                calcInput(')');
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1076 @@
+/* ============================================
+   RESET & BASE
+   ============================================ */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
+    background: #000;
+    overflow: hidden;
+    height: 100vh;
+}
+
+#os {
+    width: 100%;
+    height: 100vh;
+    min-height: 500px;
+    position: relative;
+    overflow: hidden;
+    background: #000;
+    transition: opacity 0.8s ease;
+}
+
+/* ============================================
+   BOOT SCREEN
+   ============================================ */
+
+#boot {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    z-index: 9999;
+    transition: opacity 0.7s ease;
+}
+
+#boot-flag {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    width: 36px;
+    height: 36px;
+}
+
+#boot-flag div:nth-child(1) { background: #e74c3c; border-radius: 2px 0 0 0; }
+#boot-flag div:nth-child(2) { background: #27ae60; border-radius: 0 2px 0 0; }
+#boot-flag div:nth-child(3) { background: #3498db; border-radius: 0 0 0 2px; }
+#boot-flag div:nth-child(4) { background: #f39c12; border-radius: 0 0 2px 0; }
+
+#boot h1 {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: 3px;
+}
+
+#boot p {
+    color: #666;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+#boot-progress {
+    width: 180px;
+    height: 6px;
+    background: #111;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid #222;
+}
+
+#boot-bar {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #e74c8c, #ff6b9d);
+    border-radius: 3px;
+    transition: width 2.2s ease;
+}
+
+/* ============================================
+   WALLPAPER
+   ============================================ */
+
+#wp {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: background-image 0.5s ease;
+}
+
+/* Default wallpapers - Cute versions */
+.wp-default #wp {
+    background: linear-gradient(135deg, #ffe6f0 0%, #ffb6c9 50%, #ff8fab 100%);
+}
+
+.wp-sky #wp {
+    background: linear-gradient(135deg, #e3f2fd 0%, #90caf9 50%, #42a5f5 100%);
+}
+
+.wp-purple #wp {
+    background: linear-gradient(135deg, #f3e5f5 0%, #ce93d8 50%, #ab47bc 100%);
+}
+
+.wp-dark #wp {
+    background: radial-gradient(ellipse at 30% 40%, #0a0f2e 0%, #000510 100%);
+}
+
+/* Custom wallpaper class for user-uploaded images */
+.wp-custom #wp {
+    background-image: var(--custom-wallpaper);
+}
+
+/* ============================================
+   DESKTOP
+   ============================================ */
+
+#desktop {
+    display: none;
+    position: absolute;
+    inset: 0 0 46px 0;
+    padding: 14px 10px;
+}
+
+.icons-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 80px;
+}
+
+/* ============================================
+   DESKTOP ICONS
+   ============================================ */
+
+.desktop-icon {
+    width: 78px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 7px 5px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.1s;
+}
+
+.desktop-icon:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.desktop-icon:active {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.icon-image {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-image svg {
+    width: 40px;
+    height: 40px;
+}
+
+.icon-image img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.icon-label {
+    color: #fff;
+    font-size: 11px;
+    text-align: center;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.7);
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+/* ============================================
+   RECYCLE BIN - BOTTOM RIGHT (FIXED)
+   ============================================ */
+
+#recycle-bin {
+    position: fixed;
+    bottom: 50px;
+    right: 16px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    transition: background 0.2s;
+    z-index: 100;
+}
+
+#recycle-bin:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+#recycle-bin img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+}
+
+#recycle-bin span {
+    color: #fff;
+    font-size: 9px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+    line-height: 1.1;
+    text-align: center;
+}
+
+/* ============================================
+   TASKBAR - Enhanced Windows XP Style
+   ============================================ */
+
+#taskbar {
+    display: none;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 46px;
+    align-items: center;
+    padding: 0 4px;
+    gap: 4px;
+    z-index: 500;
+}
+
+#taskbar-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #245cde 0%, #1b4ab5 8%, #2259d4 15%, #1e50c8 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* START BUTTON - Windows XP Style */
+#start-btn {
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(180deg, #5bba42 0%, #3a9f26 40%, #2d8a1a 100%);
+    color: #fff;
+    border: none;
+    padding: 0 14px 0 8px;
+    border-radius: 0 12px 12px 0;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 2px 2px 4px rgba(0, 0, 0, 0.4);
+    letter-spacing: 0.3px;
+    margin-left: 2px;
+    flex-shrink: 0;
+    font-style: italic;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+#start-btn:hover {
+    filter: brightness(1.1);
+}
+
+#start-btn:active {
+    filter: brightness(0.95);
+}
+
+#start-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+#start-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+#start-btn span {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* TASKBAR APPS */
+#tb-apps {
+    flex: 1;
+    display: flex;
+    gap: 3px;
+    overflow: hidden;
+    z-index: 1;
+    position: relative;
+    padding: 0 4px;
+    height: 36px;
+    align-items: center;
+}
+
+.taskbar-item {
+    background: linear-gradient(180deg, #3b6fcf 0%, #2557be 100%);
+    border: 1px solid rgba(0, 0, 0, 0.4);
+    border-top-color: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 11px;
+    padding: 0 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 130px;
+    min-width: 60px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    background: transparent;
+    border: none;
+}
+
+.taskbar-item.active {
+    background: linear-gradient(180deg, #1f3e8a 0%, #2a52b0 100%);
+    box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.taskbar-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+}
+
+/* SYSTEM TRAY */
+#tb-sys {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 1;
+    background: linear-gradient(180deg, #1a4ab8 0%, #1040a0 100%);
+    padding: 0 8px;
+    height: 36px;
+    border-radius: 4px 0 0 4px;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-top-color: rgba(255, 255, 255, 0.15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Quick Launch Icons */
+.quick-launch {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-right: 1px solid rgba(255, 255, 255, 0.2);
+    padding-right: 6px;
+    margin-right: 4px;
+}
+
+.ql-icon {
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+    padding: 2px;
+}
+
+.ql-icon:hover {
+    opacity: 1;
+}
+
+/* System Icons */
+.sys-ico {
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.sys-ico:hover {
+    opacity: 1;
+}
+
+/* Contact Button */
+.contact-btn {
+    background: linear-gradient(180deg, #5bba42 0%, #3a9f26 40%, #2d8a1a 100%);
+    color: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-top-color: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    padding: 2px 8px;
+    font-size: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+.contact-btn:hover {
+    filter: brightness(1.1);
+}
+
+.contact-btn:active {
+    filter: brightness(0.95);
+}
+
+/* Clock & Date */
+#clock-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 0 2px;
+    cursor: pointer;
+}
+
+#clock {
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    line-height: 1.1;
+}
+
+#date {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 8px;
+    font-weight: 400;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    line-height: 1.1;
+}
+
+/* ============================================
+   START MENU
+   ============================================ */
+
+#start-menu {
+    position: absolute;
+    bottom: 46px;
+    left: 0;
+    width: min(260px, 90vw);
+    background: #e8e8e8;
+    border: 1px solid #888;
+    border-radius: 8px 8px 0 0;
+    box-shadow: 3px 0 8px rgba(0, 0, 0, 0.4);
+    z-index: 600;
+    display: none;
+    overflow: hidden;
+}
+
+#start-menu.open {
+    display: block;
+}
+
+.sm-banner {
+    background: linear-gradient(90deg, #e74c8c, #ff6b9d);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sm-avatar {
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+}
+
+.sm-name {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.sm-role {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 10px;
+}
+
+.sm-cols {
+    display: flex;
+}
+
+.sm-left {
+    flex: 1;
+    background: #fff;
+    border-right: 1px solid #ccc;
+    padding: 4px 0;
+}
+
+.sm-right {
+    flex: 1;
+    background: #d4e0f7;
+    padding: 4px 0;
+}
+
+.sm-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #111;
+}
+
+.sm-item:hover {
+    background: #316ac5;
+    color: #fff;
+}
+
+.sm-sep-h {
+    height: 1px;
+    background: #ccc;
+    margin: 3px 0;
+}
+
+.sm-footer {
+    background: #c5d9f7;
+    border-top: 1px solid #88a;
+    display: flex;
+    justify-content: flex-end;
+    padding: 4px 8px;
+}
+
+.sm-footer-btn {
+    background: linear-gradient(180deg, #fff 0%, #e0e8f8 100%);
+    border: 1px solid #888;
+    border-radius: 3px;
+    padding: 3px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.sm-footer-btn:hover {
+    background: linear-gradient(180deg, #e8f0ff 0%, #d0dcf0 100%);
+}
+
+/* ============================================
+   WINDOWS
+   ============================================ */
+
+.window {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    min-width: 240px;
+    min-height: 160px;
+    border-radius: 8px 8px 4px 4px;
+    box-shadow: 3px 3px 12px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+    background: #fff;
+}
+
+.window-titlebar {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    gap: 5px;
+    cursor: move;
+    flex-shrink: 0;
+    user-select: none;
+    background: linear-gradient(180deg, #ff8fab 0%, #e74c8c 8%, #d63c7a 50%, #c8306a 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.window-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.window-title {
+    flex: 1;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+
+.window-controls {
+    display: flex;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.win-btn {
+    width: 21px;
+    height: 21px;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.5);
+    background: #b0c8f0;
+}
+
+.win-btn.close {
+    background: #c83030;
+}
+
+.win-btn:hover {
+    filter: brightness(1.2);
+}
+
+.window-body {
+    flex: 1;
+    overflow: auto;
+    background: #fff;
+}
+
+/* ============================================
+   WINDOW CONTENT STYLES
+   ============================================ */
+
+.window-content {
+    padding: 14px;
+    height: 100%;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #000;
+}
+
+/* Notepad */
+.notepad {
+    font-family: 'Courier New', monospace;
+    white-space: pre-wrap;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.notepad pre {
+    font-family: inherit;
+    white-space: pre-wrap;
+    color: #000;
+}
+
+/* Skills */
+.skill-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+}
+
+.skill-name {
+    min-width: 140px;
+    font-size: 11px;
+}
+
+.skill-bar {
+    flex: 1;
+    height: 6px;
+    background: #eee;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.skill-fill {
+    height: 100%;
+    background: #e74c8c;
+    border-radius: 3px;
+}
+
+.skill-percent {
+    font-size: 10px;
+    color: #666;
+    min-width: 32px;
+    text-align: right;
+}
+
+/* Resume */
+.resume-header {
+    text-align: center;
+    border-bottom: 2px solid #e74c8c;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+}
+
+.resume-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.contact-info {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 10px;
+    color: #e74c8c;
+}
+
+.experience-item, .education-item {
+    margin-bottom: 10px;
+}
+
+.experience-item h4, .education-item h4 {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.experience-item .company {
+    font-size: 10px;
+    color: #666;
+}
+
+.download-btn {
+    background: #e74c8c;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    margin-top: 10px;
+}
+
+.download-btn:hover {
+    background: #d63c7a;
+}
+
+/* Contact */
+.contact form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    padding: 4px 0;
+}
+
+.form-group label {
+    min-width: 60px;
+    font-size: 11px;
+    color: #444;
+}
+
+.form-group input,
+.form-group textarea {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 12px;
+    padding: 4px;
+    font-family: inherit;
+    background: transparent;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 60px;
+}
+
+.send-btn {
+    background: linear-gradient(180deg, #e74c8c, #c8306a);
+    color: #fff;
+    border: 1px solid #a02050;
+    border-radius: 3px;
+    padding: 6px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.send-btn:hover {
+    filter: brightness(1.1);
+}
+
+/* Settings - Wallpapers */
+.wallpaper-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.wallpaper-card {
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    text-align: center;
+    background: #fff;
+    transition: border-color 0.2s;
+}
+
+.wallpaper-card:hover {
+    border-color: #e74c8c;
+}
+
+.wallpaper-card.selected {
+    border-color: #e74c8c;
+    box-shadow: 0 0 0 2px #e74c8c;
+}
+
+.wallpaper-preview {
+    height: 50px;
+    background-size: cover;
+    background-position: center;
+}
+
+.wallpaper-card span {
+    display: block;
+    padding: 4px;
+    font-size: 10px;
+    background: #f8f8f8;
+    border-top: 1px solid #ddd;
+}
+
+/* About */
+.about .title {
+    color: #e74c8c;
+    font-weight: 600;
+    font-size: 14px;
+    margin: 4px 0 10px;
+}
+
+.about .bio {
+    margin: 10px 0;
+    line-height: 1.8;
+}
+
+.about .social-links {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.about .social-links a {
+    color: #e74c8c;
+    text-decoration: none;
+    font-size: 11px;
+}
+
+.about .social-links a:hover {
+    text-decoration: underline;
+}
+
+/* ============================================
+   PROJECTS/WEBSITES (Windows Explorer Style)
+   ============================================ */
+
+.xp-explorer {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+}
+
+.xp-toolbar {
+    background: linear-gradient(180deg, #f0f4ff 0%, #dce8ff 100%);
+    border-bottom: 1px solid #9ab;
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.xp-btn-tool {
+    background: linear-gradient(180deg, #fff 0%, #dce4f8 100%);
+    border: 1px solid #999;
+    border-radius: 3px;
+    padding: 2px 8px;
+    font-size: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    color: #000;
+}
+
+.xp-btn-tool:hover {
+    background: linear-gradient(180deg, #e8f0ff 0%, #c8d8f0 100%);
+}
+
+.addr-bar {
+    flex: 1;
+    background: #fff;
+    border: 1px solid #777;
+    border-radius: 2px;
+    padding: 2px 6px;
+    font-size: 10px;
+    color: #000;
+}
+
+.xp-main-area {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.xp-sidebar {
+    width: 140px;
+    background: linear-gradient(180deg, #dce8ff 0%, #c8d8f8 100%);
+    border-right: 1px solid #9ab;
+    padding: 8px;
+    flex-shrink: 0;
+    font-size: 10px;
+}
+
+.xp-sidebar h3 {
+    font-size: 10px;
+    color: #1e3080;
+    font-weight: 700;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #9ab;
+    padding-bottom: 2px;
+}
+
+.xp-sidebar-link {
+    color: #0000ee;
+    text-decoration: underline;
+    cursor: pointer;
+    display: block;
+    padding: 2px 0;
+    font-size: 10px;
+}
+
+.xp-files {
+    flex: 1;
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 10px;
+    overflow-y: auto;
+    background: #fff;
+}
+
+.xp-file {
+    width: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.xp-file:hover {
+    background: #ddeeff;
+}
+
+.xp-file p {
+    font-size: 10px;
+    text-align: center;
+    color: #000;
+    word-break: break-word;
+}
+
+.xp-statusbar {
+    background: #e8eef8;
+    border-top: 1px solid #9ab;
+    padding: 2px 8px;
+    font-size: 10px;
+    color: #444;
+    flex-shrink: 0;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 540px) {
+    #os {
+        height: 100svh;
+        min-height: 500px;
+    }
+    
+    .window {
+        width: 95vw !important;
+        left: 2.5vw !important;
+        max-height: 80svh;
+    }
+    
+    .icons-col {
+        width: 70px;
+    }
+    
+    .desktop-icon {
+        width: 66px;
+    }
+    
+    .skill-name {
+        min-width: 100px;
+    }
+    
+    .wallpaper-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .contact-info {
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .xp-sidebar {
+        display: none;
+    }
+    
+    #recycle-bin {
+        bottom: 48px;
+        right: 10px;
+    }
+    
+    #recycle-bin img {
+        width: 32px;
+        height: 32px;
+    }
+    
+    #recycle-bin span {
+        font-size: 8px;
+    }
+}
+
+@media (max-width: 380px) {
+    .window {
+        width: 98vw !important;
+        left: 1vw !important;
+    }
+    
+    #tb-apps .taskbar-item:nth-child(n+3) {
+        display: none;
+    }
+}

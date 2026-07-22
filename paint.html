@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paint</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #ece9d8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .paint-app {
+            background: #ece9d8;
+            padding: 4px;
+            border-radius: 4px;
+            border: 1px solid #004080;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .paint-titlebar {
+            background: linear-gradient(180deg, #6ab1f5 0%, #2575d8 8%, #1c5ecb 50%, #1a57c4 100%);
+            padding: 3px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 2px 2px 0 0;
+            flex-shrink: 0;
+            min-height: 28px;
+        }
+        
+        .paint-titlebar span {
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        /* Toolbar */
+        .paint-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            padding: 3px 4px;
+            background: #d4dce8;
+            border-bottom: 1px solid #7f9db9;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+            min-height: 32px;
+        }
+        
+        .paint-tool {
+            padding: 2px 10px;
+            font-size: 10px;
+            background: linear-gradient(180deg, #f0f4ff 0%, #dce4f0 100%);
+            border: 1px solid #7f9db9;
+            border-radius: 2px;
+            cursor: pointer;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            white-space: nowrap;
+        }
+        
+        .paint-tool:hover {
+            background: linear-gradient(180deg, #e0e8f8 0%, #c8d4e8 100%);
+        }
+        
+        .paint-tool.active {
+            background: linear-gradient(180deg, #b0c8e8 0%, #90b0d8 100%);
+            border-color: #004080;
+        }
+        
+        .toolbar-separator {
+            width: 1px;
+            background: #7f9db9;
+            height: 20px;
+            margin: 0 2px;
+            flex-shrink: 0;
+        }
+        
+        /* Colors Bar */
+        .paint-colors {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 6px;
+            background: #d4dce8;
+            border-bottom: 1px solid #7f9db9;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+            min-height: 32px;
+        }
+        
+        .color-label {
+            font-size: 9px;
+            color: #444;
+            font-weight: 600;
+            margin-right: 2px;
+        }
+        
+        .color-swatch {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #7f9db9;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            flex-shrink: 0;
+        }
+        
+        .color-swatch:hover {
+            border-color: #004080;
+        }
+        
+        .color-swatch.active {
+            border-color: #004080;
+            border-width: 3px;
+        }
+        
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            margin-right: 4px;
+        }
+        
+        .color-picker-wrapper input[type="color"] {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #7f9db9;
+            border-radius: 2px;
+            cursor: pointer;
+            padding: 0;
+            background: none;
+        }
+        
+        .brush-size-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: auto;
+            padding-left: 8px;
+            border-left: 1px solid #7f9db9;
+        }
+        
+        .brush-size-group label {
+            font-size: 9px;
+            color: #444;
+            font-weight: 600;
+        }
+        
+        .brush-size-group input[type="range"] {
+            width: 60px;
+            accent-color: #2060c0;
+            cursor: pointer;
+            height: 4px;
+        }
+        
+        .brush-size-group span {
+            font-size: 10px;
+            color: #444;
+            min-width: 18px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        /* Canvas Wrapper */
+        .canvas-wrapper {
+            flex: 1;
+            background: #fff;
+            border: 1px solid #7f9db9;
+            margin: 3px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            cursor: crosshair;
+            min-height: 200px;
+        }
+        
+        .paint-canvas {
+            display: block;
+            background: #fff;
+            cursor: crosshair;
+            touch-action: none;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+        
+        /* Status Bar */
+        .paint-statusbar {
+            background: #e8eef8;
+            border-top: 1px solid #7f9db9;
+            padding: 2px 8px;
+            font-size: 10px;
+            color: #444;
+            display: flex;
+            justify-content: space-between;
+            flex-shrink: 0;
+            min-height: 22px;
+            align-items: center;
+        }
+        
+        .status-left {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .status-left span {
+            color: #444;
+        }
+        
+        .status-right {
+            color: #666;
+        }
+        
+        /* Responsive */
+        @media (max-width: 500px) {
+            .paint-tool {
+                font-size: 9px;
+                padding: 1px 6px;
+                height: 20px;
+            }
+            
+            .color-swatch {
+                width: 18px;
+                height: 18px;
+            }
+            
+            .brush-size-group input[type="range"] {
+                width: 40px;
+            }
+            
+            .paint-toolbar {
+                gap: 1px;
+                padding: 2px;
+            }
+            
+            .paint-colors {
+                gap: 2px;
+                padding: 2px 4px;
+            }
+            
+            .color-label {
+                font-size: 8px;
+            }
+        }
+        
+        @media (max-width: 380px) {
+            .paint-tool span {
+                display: none;
+            }
+            
+            .paint-tool {
+                padding: 1px 4px;
+                font-size: 12px;
+            }
+            
+            .brush-size-group {
+                padding-left: 4px;
+            }
+            
+            .brush-size-group label {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="paint-app">
+        <div class="paint-titlebar">
+            <span>🎨 Paint</span>
+        </div>
+        
+        <div class="paint-toolbar">
+            <button class="paint-tool active" data-tool="pencil" onclick="setTool('pencil')">✏️ <span>Pencil</span></button>
+            <button class="paint-tool" data-tool="brush" onclick="setTool('brush')">🖌️ <span>Brush</span></button>
+            <button class="paint-tool" data-tool="eraser" onclick="setTool('eraser')">🧹 <span>Eraser</span></button>
+            <div class="toolbar-separator"></div>
+            <button class="paint-tool" data-tool="line" onclick="setTool('line')">📏 <span>Line</span></button>
+            <button class="paint-tool" data-tool="rectangle" onclick="setTool('rectangle')">▭ <span>Rect</span></button>
+            <button class="paint-tool" data-tool="circle" onclick="setTool('circle')">○ <span>Circle</span></button>
+            <div class="toolbar-separator"></div>
+            <button class="paint-tool" onclick="clearCanvas()">🗑️ <span>Clear</span></button>
+        </div>
+        
+        <div class="paint-colors">
+            <span class="color-label">Colors:</span>
+            <div class="color-picker-wrapper">
+                <input type="color" id="custom-color" value="#000000" onchange="setCustomColor(this.value)">
+            </div>
+            <div class="color-swatch active" style="background:#000000;" onclick="setColor('#000000', this)"></div>
+            <div class="color-swatch" style="background:#ff0000;" onclick="setColor('#ff0000', this)"></div>
+            <div class="color-swatch" style="background:#00ff00;" onclick="setColor('#00ff00', this)"></div>
+            <div class="color-swatch" style="background:#0000ff;" onclick="setColor('#0000ff', this)"></div>
+            <div class="color-swatch" style="background:#ffff00;" onclick="setColor('#ffff00', this)"></div>
+            <div class="color-swatch" style="background:#ff00ff;" onclick="setColor('#ff00ff', this)"></div>
+            <div class="color-swatch" style="background:#00ffff;" onclick="setColor('#00ffff', this)"></div>
+            <div class="color-swatch" style="background:#ff8800;" onclick="setColor('#ff8800', this)"></div>
+            <div class="color-swatch" style="background:#8800ff;" onclick="setColor('#8800ff', this)"></div>
+            <div class="color-swatch" style="background:#ffffff;border-color:#aaa;" onclick="setColor('#ffffff', this)"></div>
+            
+            <div class="brush-size-group">
+                <label>Size:</label>
+                <input type="range" min="1" max="20" value="2" id="brush-size" oninput="updateBrushSize(this.value)">
+                <span id="size-display">2</span>
+            </div>
+        </div>
+        
+        <div class="canvas-wrapper">
+            <canvas class="paint-canvas" id="paint-canvas" width="600" height="400"></canvas>
+        </div>
+        
+        <div class="paint-statusbar">
+            <div class="status-left">
+                <span id="pos-display">X: 0, Y: 0</span>
+                <span id="tool-display">Tool: Pencil</span>
+            </div>
+            <div class="status-right" id="status-message">Ready</div>
+        </div>
+    </div>
+    
+    <script>
+        var canvas = document.getElementById('paint-canvas');
+        var ctx = canvas.getContext('2d');
+        var isDrawing = false;
+        var currentTool = 'pencil';
+        var currentColor = '#000000';
+        var brushSize = 2;
+        var lastX = 0;
+        var lastY = 0;
+        var startX = 0;
+        var startY = 0;
+        var shapeStartX = 0;
+        var shapeStartY = 0;
+        var isShapeDrawing = false;
+        var savedImageData = null;
+        
+        // Initialize canvas with white background
+        function initCanvas() {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            updateStatus('Ready');
+        }
+        initCanvas();
+        
+        // Tool functions
+        function setTool(tool) {
+            currentTool = tool;
+            document.querySelectorAll('.paint-tool').forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+            var activeBtn = document.querySelector('[data-tool="' + tool + '"]');
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+            canvas.style.cursor = tool === 'eraser' ? 'pointer' : 'crosshair';
+            
+            var toolNames = {
+                'pencil': 'Pencil',
+                'brush': 'Brush',
+                'eraser': 'Eraser',
+                'line': 'Line',
+                'rectangle': 'Rectangle',
+                'circle': 'Circle'
+            };
+            document.getElementById('tool-display').textContent = 'Tool: ' + (toolNames[tool] || tool);
+            updateStatus('Tool: ' + (toolNames[tool] || tool));
+        }
+        
+        function setColor(color, element) {
+            currentColor = color;
+            document.querySelectorAll('.color-swatch').forEach(function(el) {
+                el.classList.remove('active');
+            });
+            if (element) {
+                element.classList.add('active');
+            }
+            document.getElementById('custom-color').value = color;
+        }
+        
+        function setCustomColor(color) {
+            currentColor = color;
+            document.querySelectorAll('.color-swatch').forEach(function(el) {
+                el.classList.remove('active');
+            });
+        }
+        
+        function updateBrushSize(value) {
+            brushSize = parseInt(value);
+            document.getElementById('size-display').textContent = brushSize;
+            updateStatus('Size: ' + brushSize);
+        }
+        
+        function clearCanvas() {
+            if (confirm('Clear the canvas?')) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                updateStatus('Canvas cleared');
+                setTimeout(function() {
+                    updateStatus('Ready');
+                }, 1000);
+            }
+        }
+        
+        function updateStatus(message) {
+            document.getElementById('status-message').textContent = message;
+        }
+        
+        // Drawing functions
+        function getPos(e) {
+            var rect = canvas.getBoundingClientRect();
+            var scaleX = canvas.width / rect.width;
+            var scaleY = canvas.height / rect.height;
+            var x, y;
+            
+            if (e.touches) {
+                x = (e.touches[0].clientX - rect.left) * scaleX;
+                y = (e.touches[0].clientY - rect.top) * scaleY;
+            } else {
+                x = (e.clientX - rect.left) * scaleX;
+                y = (e.clientY - rect.top) * scaleY;
+            }
+            
+            x = Math.max(0, Math.min(canvas.width - 1, x));
+            y = Math.max(0, Math.min(canvas.height - 1, y));
+            
+            return { x: x, y: y };
+        }
+        
+        function startDrawing(e) {
+            e.preventDefault();
+            var pos = getPos(e);
+            isDrawing = true;
+            lastX = pos.x;
+            lastY = pos.y;
+            startX = pos.x;
+            startY = pos.y;
+            shapeStartX = pos.x;
+            shapeStartY = pos.y;
+            
+            if (['line', 'rectangle', 'circle'].includes(currentTool)) {
+                savedImageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                isShapeDrawing = true;
+            } else {
+                drawDot(pos.x, pos.y);
+            }
+            
+            updatePosDisplay(pos.x, pos.y);
+            updateStatus('Drawing...');
+        }
+        
+        function draw(e) {
+            e.preventDefault();
+            if (!isDrawing) return;
+            
+            var pos = getPos(e);
+            updatePosDisplay(pos.x, pos.y);
+            
+            if (['line', 'rectangle', 'circle'].includes(currentTool)) {
+                ctx.putImageData(savedImageData, 0, 0);
+                drawShape(pos.x, pos.y);
+            } else {
+                drawLine(lastX, lastY, pos.x, pos.y);
+                lastX = pos.x;
+                lastY = pos.y;
+            }
+        }
+        
+        function stopDrawing(e) {
+            if (isDrawing) {
+                if (['line', 'rectangle', 'circle'].includes(currentTool) && isShapeDrawing) {
+                    var pos = getPos(e);
+                    drawShape(pos.x, pos.y);
+                    isShapeDrawing = false;
+                }
+                isDrawing = false;
+                updateStatus('Ready');
+            }
+        }
+        
+        function drawDot(x, y) {
+            var color = currentTool === 'eraser' ? '#ffffff' : currentColor;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, brushSize / 2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        function drawLine(x1, y1, x2, y2) {
+            var color = currentTool === 'eraser' ? '#ffffff' : currentColor;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = brushSize;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+        }
+        
+        function drawShape(x, y) {
+            var color = currentTool === 'eraser' ? '#ffffff' : currentColor;
+            ctx.strokeStyle = color;
+            ctx.fillStyle = 'transparent';
+            ctx.lineWidth = brushSize;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            var width = x - shapeStartX;
+            var height = y - shapeStartY;
+            
+            ctx.beginPath();
+            
+            switch(currentTool) {
+                case 'line':
+                    ctx.moveTo(shapeStartX, shapeStartY);
+                    ctx.lineTo(x, y);
+                    break;
+                case 'rectangle':
+                    ctx.rect(shapeStartX, shapeStartY, width, height);
+                    break;
+                case 'circle':
+                    var radius = Math.sqrt(width * width + height * height) / 2;
+                    var centerX = (shapeStartX + x) / 2;
+                    var centerY = (shapeStartY + y) / 2;
+                    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                    break;
+            }
+            ctx.stroke();
+        }
+        
+        function updatePosDisplay(x, y) {
+            document.getElementById('pos-display').textContent = 'X: ' + Math.round(x) + ', Y: ' + Math.round(y);
+        }
+        
+        // Mouse events
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseleave', function(e) {
+            if (isDrawing) {
+                stopDrawing(e);
+            }
+        });
+        
+        // Touch events
+        canvas.addEventListener('touchstart', startDrawing, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        canvas.addEventListener('touchend', stopDrawing, { passive: false });
+        
+        // Prevent context menu on canvas
+        canvas.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>
