@@ -1,6 +1,6 @@
 /**
  * SarahOS - Main Application Logic
- * Windows XP Style - COMPLETE FIXED VERSION WITH 10 WALLPAPERS
+ * Windows XP Style - COMPLETE FIXED VERSION WITH 10 WALLPAPERS & CUSTOM MUSIC
  */
 
 console.log('Script loaded');
@@ -134,7 +134,7 @@ var OS = document.getElementById('os');
 var zIndex = 100;
 var activeWindows = {};
 var dragState = null;
-var currentWallpaper = 'xp';
+var currentWallpaper = 'luna'; // DEFAULT: w2.jfif (Luna Blue)
 var iconOrder = [];
 
 // ============================================
@@ -182,12 +182,19 @@ function bootSequence() {
             if (desktop) desktop.style.display = 'block';
             if (taskbar) taskbar.style.display = 'flex';
             
+            // ===== FIX: Set default wallpaper on first load =====
             try {
                 var saved = localStorage.getItem('sarahos-wallpaper');
                 if (saved) {
                     setWallpaper(saved);
+                } else {
+                    // DEFAULT: w2.jfif (Luna Blue)
+                    setWallpaper('luna');
                 }
-            } catch(e) {}
+            } catch(e) {
+                // DEFAULT: w2.jfif (Luna Blue)
+                setWallpaper('luna');
+            }
             
             setTimeout(function() {
                 openWindow('about');
@@ -789,39 +796,43 @@ Or use the Start menu.
                     <div style="font-size:48px;margin-bottom:10px;">🎵</div>
                     <h3 style="margin-bottom:15px;color:#fff;">Music Player</h3>
                     
+                    <!-- SONG 1: Shape of You - Ed Sheeran -->
                     <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px 15px;margin-bottom:8px;width:100%;max-width:350px;display:flex;align-items:center;gap:12px;border-left:3px solid #e74c8c;">
-                        <img src="assets/music/song1.jpg" alt="Song 1" 
+                        <img src="assets/music/song1.jpg" alt="Shape of You" 
                              style="width:40px;height:40px;border-radius:4px;object-fit:cover;"
                              onerror="this.style.display='none';">
                         <div style="flex:1;text-align:left;">
-                            <div style="font-size:12px;font-weight:600;color:#fff;">Song Title 1</div>
-                            <div style="font-size:9px;color:#888;">Artist Name</div>
+                            <div style="font-size:12px;font-weight:600;color:#fff;">Shape of You</div>
+                            <div style="font-size:9px;color:#888;">Ed Sheeran</div>
                         </div>
                         <button onclick="playMusic('song1')" style="background:#e74c8c;color:#fff;border:none;padding:5px 12px;border-radius:15px;cursor:pointer;font-size:11px;">▶</button>
                     </div>
                     
+                    <!-- SONG 2: Blinding Lights - The Weeknd -->
                     <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px 15px;margin-bottom:8px;width:100%;max-width:350px;display:flex;align-items:center;gap:12px;border-left:3px solid #3498db;">
-                        <img src="assets/music/song2.jpg" alt="Song 2" 
+                        <img src="assets/music/song2.jpg" alt="Blinding Lights" 
                              style="width:40px;height:40px;border-radius:4px;object-fit:cover;"
                              onerror="this.style.display='none';">
                         <div style="flex:1;text-align:left;">
-                            <div style="font-size:12px;font-weight:600;color:#fff;">Song Title 2</div>
-                            <div style="font-size:9px;color:#888;">Artist Name</div>
+                            <div style="font-size:12px;font-weight:600;color:#fff;">Blinding Lights</div>
+                            <div style="font-size:9px;color:#888;">The Weeknd</div>
                         </div>
                         <button onclick="playMusic('song2')" style="background:#3498db;color:#fff;border:none;padding:5px 12px;border-radius:15px;cursor:pointer;font-size:11px;">▶</button>
                     </div>
                     
+                    <!-- SONG 3: Bohemian Rhapsody - Queen -->
                     <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px 15px;margin-bottom:8px;width:100%;max-width:350px;display:flex;align-items:center;gap:12px;border-left:3px solid #2ecc71;">
-                        <img src="assets/music/song3.jpg" alt="Song 3" 
+                        <img src="assets/music/song3.jpg" alt="Bohemian Rhapsody" 
                              style="width:40px;height:40px;border-radius:4px;object-fit:cover;"
                              onerror="this.style.display='none';">
                         <div style="flex:1;text-align:left;">
-                            <div style="font-size:12px;font-weight:600;color:#fff;">Song Title 3</div>
-                            <div style="font-size:9px;color:#888;">Artist Name</div>
+                            <div style="font-size:12px;font-weight:600;color:#fff;">Bohemian Rhapsody</div>
+                            <div style="font-size:9px;color:#888;">Queen</div>
                         </div>
                         <button onclick="playMusic('song3')" style="background:#2ecc71;color:#fff;border:none;padding:5px 12px;border-radius:15px;cursor:pointer;font-size:11px;">▶</button>
                     </div>
                     
+                    <!-- Controls -->
                     <div style="display:flex;gap:10px;margin-top:10px;">
                         <button onclick="pauseMusic()" style="background:#333;color:#fff;border:none;padding:6px 20px;border-radius:20px;cursor:pointer;font-size:12px;">⏸ Pause</button>
                         <button onclick="stopMusic()" style="background:#c83030;color:#fff;border:none;padding:6px 20px;border-radius:20px;cursor:pointer;font-size:12px;">⏹ Stop</button>
@@ -1276,7 +1287,7 @@ function setWallpaper(id) {
 }
 
 // ============================================
-// MUSIC PLAYER FUNCTIONS
+// MUSIC PLAYER FUNCTIONS - WITH CUSTOM SONGS
 // ============================================
 
 var musicPlayer = null;
@@ -1298,9 +1309,9 @@ function playMusic(songId) {
         var status = document.getElementById('music-status');
         if (status) {
             var songNames = {
-                'song1': 'Song Title 1',
-                'song2': 'Song Title 2',
-                'song3': 'Song Title 3'
+                'song1': 'Shape of You - Ed Sheeran',
+                'song2': 'Blinding Lights - The Weeknd',
+                'song3': 'Bohemian Rhapsody - Queen'
             };
             status.textContent = '▶ Playing: ' + (songNames[songId] || songId);
             status.style.color = '#4caf50';
@@ -1430,8 +1441,13 @@ if (typeof PORTFOLIO_DATA === 'undefined') {
         var saved = localStorage.getItem('sarahos-wallpaper');
         if (saved) {
             currentWallpaper = saved;
+        } else {
+            // DEFAULT: w2.jfif (Luna Blue)
+            currentWallpaper = 'luna';
         }
-    } catch(e) {}
+    } catch(e) {
+        currentWallpaper = 'luna';
+    }
     initOS();
 }
 
