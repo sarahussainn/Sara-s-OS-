@@ -796,38 +796,38 @@ Or use the Start menu.
                     <div style="font-size:48px;margin-bottom:10px;">🎵</div>
                     <h3 style="margin-bottom:15px;color:#fff;">Music Player</h3>
                     
-                    <!-- SONG 1: Shape of You - Ed Sheeran -->
+                    <!-- DUA AHAD-->
                     <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px 15px;margin-bottom:8px;width:100%;max-width:350px;display:flex;align-items:center;gap:12px;border-left:3px solid #e74c8c;">
-                        <img src="assets/music/song1.jpg" alt="Shape of You" 
+                        <img src="assets/music/song1.jfif" alt="dua ahad" 
                              style="width:40px;height:40px;border-radius:4px;object-fit:cover;"
                              onerror="this.style.display='none';">
                         <div style="flex:1;text-align:left;">
-                            <div style="font-size:12px;font-weight:600;color:#fff;">Shape of You</div>
-                            <div style="font-size:9px;color:#888;">Ed Sheeran</div>
+                            <div style="font-size:12px;font-weight:600;color:#fff;">DUA E AHAD</div>
+                            <div style="font-size:9px;color:#888;">Mohsen Farhamad</div>
                         </div>
                         <button onclick="playMusic('song1')" style="background:#e74c8c;color:#fff;border:none;padding:5px 12px;border-radius:15px;cursor:pointer;font-size:11px;">▶</button>
                     </div>
                     
-                    <!-- SONG 2: Blinding Lights - The Weeknd -->
+                    <!-- Hadeese kisa -->
                     <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px 15px;margin-bottom:8px;width:100%;max-width:350px;display:flex;align-items:center;gap:12px;border-left:3px solid #3498db;">
-                        <img src="assets/music/song2.jpg" alt="Blinding Lights" 
+                        <img src="assets/music/song2.jfif" alt="Hadeese kisa" 
                              style="width:40px;height:40px;border-radius:4px;object-fit:cover;"
                              onerror="this.style.display='none';">
                         <div style="flex:1;text-align:left;">
-                            <div style="font-size:12px;font-weight:600;color:#fff;">Blinding Lights</div>
-                            <div style="font-size:9px;color:#888;">The Weeknd</div>
+                            <div style="font-size:12px;font-weight:600;color:#fff;">HADEESE KISA</div>
+                            <div style="font-size:9px;color:#888;">Ali Fani</div>
                         </div>
                         <button onclick="playMusic('song2')" style="background:#3498db;color:#fff;border:none;padding:5px 12px;border-radius:15px;cursor:pointer;font-size:11px;">▶</button>
                     </div>
                     
-                    <!-- SONG 3: Bohemian Rhapsody - Queen -->
+                    <!-- Gule Narjis -->
                     <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px 15px;margin-bottom:8px;width:100%;max-width:350px;display:flex;align-items:center;gap:12px;border-left:3px solid #2ecc71;">
-                        <img src="assets/music/song3.jpg" alt="Bohemian Rhapsody" 
+                        <img src="assets/music/song3.jfif" alt="Gule Narjis" 
                              style="width:40px;height:40px;border-radius:4px;object-fit:cover;"
                              onerror="this.style.display='none';">
                         <div style="flex:1;text-align:left;">
-                            <div style="font-size:12px;font-weight:600;color:#fff;">Bohemian Rhapsody</div>
-                            <div style="font-size:9px;color:#888;">Queen</div>
+                            <div style="font-size:12px;font-weight:600;color:#fff;">GUL E NARJIS </div>
+                            <div style="font-size:9px;color:#888;">Abdullah</div>
                         </div>
                         <button onclick="playMusic('song3')" style="background:#2ecc71;color:#fff;border:none;padding:5px 12px;border-radius:15px;cursor:pointer;font-size:11px;">▶</button>
                     </div>
