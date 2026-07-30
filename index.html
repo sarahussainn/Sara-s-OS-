@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SarahOS — Interactive Portfolio</title>
+    <title>SarahOS𝜗ৎ</title>
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -24,7 +24,7 @@
             </div>
         </div>
         
-        <!-- WALLPAPER -->
+        <!-- WALLPAPER CONTAINER - FIXED -->
         <div id="wp"></div>
         
         <!-- DESKTOP -->
@@ -32,9 +32,19 @@
             <div class="icons-col">
                 <!-- Icons rendered by JS -->
             </div>
+            
+            <!-- STICKY NOTE - Desktop -->
+            <div id="sticky-note">
+                <div class="sticky-note-header">
+                    <span>📌 Sticky Note</span>
+                    <button class="sticky-close" onclick="hideStickyNote()">✕</button>
+                </div>
+                <div class="sticky-note-body">
+                    <p>💡 Double-click on any icon to open it!</p>
+                    <p class="sticky-hint">Click the ✕ to close this note</p>
+                </div>
+            </div>
         </div>
-        
-        
         
         <!-- START MENU -->
         <div id="start-menu">
@@ -48,6 +58,7 @@
             <div class="sm-cols">
                 <div class="sm-left">
                     <div class="sm-item" onclick="openWindow('readme')">📄 README.txt</div>
+                    <div class="sm-item" onclick="openWindow('music')">🎵 Music Player</div>
                     <div class="sm-item" onclick="openWindow('websites')">🌐 Websites</div>
                     <div class="sm-item" onclick="openWindow('posters')">🎨 Posters</div>
                     <div class="sm-item" onclick="openWindow('apps')">📱 Apps</div>

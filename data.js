@@ -1,6 +1,6 @@
 /**
  * SarahOS - Portfolio Data
- * Updated with Sara Hussain's information
+ * Updated with 10 Wallpapers & Custom Music
  */
 
 var PORTFOLIO_DATA = {
@@ -15,8 +15,8 @@ var PORTFOLIO_DATA = {
         location: "Islamabad, Pakistan",
         email: "sarahhussainn027@gmail.com",
         phone: "03275363020",
-        github: "https://github.com/sarahhussain",
-        linkedin: "https://linkedin.com/in/sarahhussain",
+        github: "https://github.com/sarahussainn",
+        linkedin: "https://www.linkedin.com/in/sara-hussain-2724a5366/",
         website: "sarahhussain.dev"
     },
 
@@ -73,18 +73,18 @@ var PORTFOLIO_DATA = {
                 link: 'https://sarasproject1.framer.website/',
                 github: '#'
             },
-           {
-    id: 'ecommerce-chatbot',
-    title: 'AI E-Commerce Chatbot',
-    subtitle: 'Intelligent Shopping Assistant',
-    description: 'Developed a full-stack AI-powered shopping assistant for an e-commerce website that provides personalized product recommendations, answers customer queries, maintains conversation memory, and displays interactive product cards in real time.',
-    tech: ['React', 'Node.js', 'Express.js', 'JavaScript', 'Axios', 'Gemini API'],
-    challenge: 'Building a context-aware AI chatbot with conversation memory, backend integration, and intelligent product recommendations.',
-    solution: 'Implemented a full-stack chatbot using React and Express.js with AI integration, conversation memory, custom system prompts, and dynamic product card recommendations for an enhanced shopping experience.',
-    image: 'assets/projects/ew.png',
-    link: '',
-    github: 'https://github.com/sarahussainn/Ecommerce-Chatbot.git'
-},
+            {
+                id: 'ecommerce-chatbot',
+                title: 'AI E-Commerce Chatbot',
+                subtitle: 'Intelligent Shopping Assistant',
+                description: 'Developed a full-stack AI-powered shopping assistant for an e-commerce website that provides personalized product recommendations, answers customer queries, maintains conversation memory, and displays interactive product cards in real time.',
+                tech: ['React', 'Node.js', 'Express.js', 'JavaScript', 'Axios', 'Gemini API'],
+                challenge: 'Building a context-aware AI chatbot with conversation memory, backend integration, and intelligent product recommendations.',
+                solution: 'Implemented a full-stack chatbot using React and Express.js with AI integration, conversation memory, custom system prompts, and dynamic product card recommendations for an enhanced shopping experience.',
+                image: 'assets/projects/ew.png',
+                link: '',
+                github: 'https://github.com/sarahussainn/Ecommerce-Chatbot.git'
+            },
             {
                 id: 'fake-news-detector',
                 title: 'Fake News Detector',
@@ -122,7 +122,7 @@ var PORTFOLIO_DATA = {
                 id: 'logo-design',
                 title: 'Logo Design Portfolio',
                 description: 'Professional logo designs created for various clients with focus on brand identity and visual communication. Each logo tells a unique brand story through typography and color.',
-                image: 'assets/posters/logo-design.jpg'  // ← Make sure this file exists
+                image: 'assets/posters/logo-design.jpg'
             }
         ],
 
@@ -147,32 +147,70 @@ var PORTFOLIO_DATA = {
     },
 
     // ============================================
-    // WALLPAPERS
+    // WALLPAPERS - 10 WALLPAPERS
     // ============================================
     wallpapers: [
+        // Original 4
         {
             id: 'xp',
-            name: 'Windows XP',
-            file: 'assets/wallpapers/w1.jpg',
+            name: '𝜗ৎ',
+            file: 'assets/wallpapers/p1.jfif',
             style: 'xp'
         },
         {
             id: 'luna',
-            name: 'Luna Blue',
-            file: 'assets/wallpapers/w2.jfif',
+            name: '𝜗ৎ',
+            file: 'assets/wallpapers/p2.jfif',
             style: 'luna'
         },
         {
             id: 'dark',
-            name: 'Dark Mode',
-            file: 'assets/wallpapers/w3.jfif',
+            name: '𝜗ৎ',
+            file: 'assets/wallpapers/p3.jfif',
             style: 'dark'
         },
         {
             id: 'purple',
-            name: 'Purple',
-            file: 'assets/wallpapers/purple.jpg',
+            name: '𝜗ৎ',
+            file: 'assets/wallpapers/p5.jfif',
             style: 'purple'
+        },
+        // 6 New Wallpapers
+        {
+            id: 'nature',
+            name: '𝜗ৎ',
+            file: 'assets/wallpapers/p4.jfif',
+            style: 'nature'
+        },
+        {
+            id: 'ocean',
+            name: '𝜗ৎ',
+            file: 'assets/wallpapers/w2.jfif',
+            style: 'ocean'
+        },
+        {
+            id: 'sunset',
+            name: '𝜗ৎ',
+            file: 'assets/wallpapers/w3.jfif',
+            style: 'sunset'
+        },
+        {
+            id: 'forest',
+            name: '𝜗ৎ',
+            file: 'assets/wallpapers/p6.jfif',
+            style: 'forest'
+        },
+        {
+            id: 'city',
+            name: '𝜗ৎ',
+            file: 'assets/wallpapers/p7.jfif',
+            style: 'city'
+        },
+        {
+            id: 'abstract',
+            name: '𝜗ৎ',
+            file: 'assets/wallpapers/p8.jfif',
+            style: 'abstract'
         }
     ],
 
@@ -216,3 +254,5 @@ var PORTFOLIO_DATA = {
 };
 
 console.log('Data loaded successfully!');
+console.log('📚 Wallpapers available:', PORTFOLIO_DATA.wallpapers.length);
+console.log('🎵 : Dua Ahad, Hadeese Kisa, Gule e Narjis');

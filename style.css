@@ -87,37 +87,54 @@ body {
 }
 
 /* ============================================
-   WALLPAPER
+   WALLPAPER - COMPLETE FIX
    ============================================ */
 
 #wp {
     position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    transition: background-image 0.5s ease;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    transition: background 0.5s ease;
 }
 
-/* Default wallpapers - Cute versions */
-.wp-default #wp {
-    background: linear-gradient(135deg, #ffe6f0 0%, #ffb6c9 50%, #ff8fab 100%);
+/* Windows XP - Classic (Your default) */
+.wp-xp #wp {
+    background: linear-gradient(180deg, #245edb 0%, #3a7bd5 40%, #57a832 40%, #3d7a1f 100%) !important;
 }
 
-.wp-sky #wp {
-    background: linear-gradient(135deg, #e3f2fd 0%, #90caf9 50%, #42a5f5 100%);
+/* Luna Blue */
+.wp-luna #wp {
+    background: linear-gradient(160deg, #0f2744 0%, #1a4a7a 50%, #0f2744 100%) !important;
 }
 
-.wp-purple #wp {
-    background: linear-gradient(135deg, #f3e5f5 0%, #ce93d8 50%, #ab47bc 100%);
-}
-
+/* Dark Mode */
 .wp-dark #wp {
-    background: radial-gradient(ellipse at 30% 40%, #0a0f2e 0%, #000510 100%);
+    background: radial-gradient(ellipse at 30% 40%, #0a0f2e 0%, #000510 100%) !important;
 }
 
-/* Custom wallpaper class for user-uploaded images */
-.wp-custom #wp {
-    background-image: var(--custom-wallpaper);
+/* Purple */
+.wp-purple #wp {
+    background: linear-gradient(135deg, #0d0621 0%, #2d1060 40%, #1a0d3e 100%) !important;
+}
+
+/* Pink */
+.wp-pink #wp {
+    background: linear-gradient(135deg, #ffe6f0 0%, #ffb6c9 50%, #ff8fab 100%) !important;
+}
+
+/* Sky Blue */
+.wp-sky #wp {
+    background: linear-gradient(135deg, #e3f2fd 0%, #90caf9 50%, #42a5f5 100%) !important;
+}
+
+/* Default fallback */
+.wp-default #wp {
+    background: linear-gradient(135deg, #ffe6f0 0%, #ffb6c9 50%, #ff8fab 100%) !important;
 }
 
 /* ============================================
@@ -129,6 +146,7 @@ body {
     position: absolute;
     inset: 0 0 46px 0;
     padding: 14px 10px;
+    z-index: 1;
 }
 
 .icons-col {
@@ -191,40 +209,104 @@ body {
 }
 
 /* ============================================
-   RECYCLE BIN - BOTTOM RIGHT (FIXED)
+   STICKY NOTE - DESKTOP
    ============================================ */
 
-#recycle-bin {
-    position: fixed;
-    bottom: 50px;
-    right: 16px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: 4px 6px;
+#sticky-note {
+    position: absolute;
+    bottom: 70px;
+    right: 30px;
+    width: 220px;
+    background: #fff9c4;
     border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.1);
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    z-index: 50;
+    animation: stickyAppear 0.4s ease;
+    transform: rotate(-2deg);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#sticky-note.hidden {
+    opacity: 0;
+    transform: scale(0.95) rotate(-2deg);
+    pointer-events: none;
+}
+
+@keyframes stickyAppear {
+    0% {
+        transform: scale(0.8) rotate(-5deg);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1) rotate(-2deg);
+        opacity: 1;
+    }
+}
+
+.sticky-note-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    background: rgba(0,0,0,0.05);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    font-size: 10px;
+    font-weight: 600;
+    color: #5d4037;
+    cursor: default;
+}
+
+.sticky-note-header span {
+    font-size: 10px;
+}
+
+.sticky-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 11px;
+    color: #888;
+    padding: 0 4px;
+    border-radius: 2px;
     transition: background 0.2s;
-    z-index: 100;
 }
 
-#recycle-bin:hover {
-    background: rgba(255, 255, 255, 0.1);
+.sticky-close:hover {
+    background: rgba(0,0,0,0.1);
+    color: #c62828;
 }
 
-#recycle-bin img {
-    width: 38px;
-    height: 38px;
-    object-fit: contain;
+.sticky-note-body {
+    padding: 12px 14px 14px 14px;
 }
 
-#recycle-bin span {
-    color: #fff;
+.sticky-note-body p {
+    font-size: 13px;
+    color: #3e2723;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.sticky-note-body .sticky-hint {
     font-size: 9px;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
-    line-height: 1.1;
-    text-align: center;
+    color: #999;
+    margin-top: 6px;
+    font-style: italic;
+}
+
+/* Sticky note with tape effect */
+#sticky-note::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 35%;
+    width: 40px;
+    height: 14px;
+    background: rgba(255, 255, 200, 0.6);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transform: rotate(-3deg);
+    z-index: -1;
 }
 
 /* ============================================
@@ -582,6 +664,7 @@ body {
     overflow: hidden;
     transition: transform 0.18s ease, opacity 0.18s ease;
     background: #fff;
+    z-index: 10;
 }
 
 .window-titlebar {
@@ -1049,18 +1132,14 @@ body {
         display: none;
     }
     
-    #recycle-bin {
-        bottom: 48px;
+    #sticky-note {
+        width: 170px;
+        bottom: 60px;
         right: 10px;
     }
     
-    #recycle-bin img {
-        width: 32px;
-        height: 32px;
-    }
-    
-    #recycle-bin span {
-        font-size: 8px;
+    .sticky-note-body p {
+        font-size: 11px;
     }
 }
 

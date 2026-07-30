@@ -1,6 +1,6 @@
 /**
  * SarahOS - Main Application Logic
- * Windows XP Style - COMPLETE FIXED VERSION
+ * Windows XP Style - COMPLETE FIXED VERSION WITH 10 WALLPAPERS
  */
 
 console.log('Script loaded');
@@ -135,6 +135,7 @@ var zIndex = 100;
 var activeWindows = {};
 var dragState = null;
 var currentWallpaper = 'xp';
+var iconOrder = [];
 
 // ============================================
 // INITIALIZATION
@@ -148,7 +149,7 @@ function initOS() {
 }
 
 // ============================================
-// BOOT SEQUENCE
+// BOOT SEQUENCE - OPENS ABOUT ME
 // ============================================
 
 function bootSequence() {
@@ -189,7 +190,7 @@ function bootSequence() {
             } catch(e) {}
             
             setTimeout(function() {
-                openWindow('readme');
+                openWindow('about');
             }, 300);
         }, 700);
     }, 2400);
@@ -262,22 +263,41 @@ document.addEventListener('click', function(e) {
 });
 
 // ============================================
-// DESKTOP ICONS - WITH YOUR DOWNLOADED ICONS
+// DESKTOP ICONS - WITH YOUR OWN PNG ICONS
 // ============================================
 
 function renderDesktopIcons() {
-    console.log('Rendering desktop icons with downloaded icons...');
+    console.log('Rendering desktop icons with custom PNG icons...');
     
-    var icons = [
-        { id: 'readme', label: 'README.txt', icon: 'notepad.png' },
+    var defaultIcons = [
+        { id: 'recycle', label: 'Recycle Bin', icon: 'recycle.png' },
+        { id: 'apps', label: 'Apps', icon: 'apps.png' },
+        { id: 'music', label: 'Music Player', icon: 'music.png' },
         { id: 'calculator', label: 'Calculator', icon: 'calculator.png' },
         { id: 'paint', label: 'Paint', icon: 'paint.png' },
-        { id: 'websites', label: 'Websites', icon: 'websitess.png' },
-        { id: 'posters', label: 'Posters', icon: 'posters.png' },
-        { id: 'apps', label: 'Apps', icon: 'apps.png' },
-        { id: 'recycle', label: 'Recycle Bin', icon: 'recycle.png' }
+        { id: 'websites', label: 'Websites', icon: 'websites.png' },
+        { id: 'posters', label: 'Posters', icon: 'posters.png' }
     ];
     
+    var savedOrder = localStorage.getItem('sarahos-icon-order');
+    if (savedOrder) {
+        try {
+            var parsed = JSON.parse(savedOrder);
+            if (Array.isArray(parsed) && parsed.length === defaultIcons.length) {
+                iconOrder = parsed;
+                renderIcons(parsed);
+                return;
+            }
+        } catch(e) {
+            console.log('Could not load saved icon order');
+        }
+    }
+    
+    iconOrder = defaultIcons;
+    renderIcons(defaultIcons);
+}
+
+function renderIcons(icons) {
     var container = document.querySelector('.icons-col');
     if (!container) {
         console.error('Desktop container not found!');
@@ -288,16 +308,112 @@ function renderDesktopIcons() {
     for (var i = 0; i < icons.length; i++) {
         var item = icons[i];
         html += `
-            <div class="desktop-icon" ondblclick="openWindow('${item.id}')">
+            <div class="desktop-icon" 
+                 ondblclick="openWindow('${item.id}')"
+                 draggable="true"
+                 data-id="${item.id}"
+                 data-index="${i}"
+                 ondragstart="dragStart(event)"
+                 ondragover="dragOver(event)"
+                 ondrop="drop(event)"
+                 ondragend="dragEnd(event)">
                 <div class="icon-image">
                     <img src="assets/icons/${item.icon}" alt="${item.label}" 
-                         style="width:40px;height:40px;object-fit:contain;">
+                         style="width:40px;height:40px;object-fit:contain;"
+                         onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\\'font-size:32px;color:#fff;\\'>📁</span>'">
                 </div>
                 <span class="icon-label">${item.label}</span>
             </div>
         `;
     }
     container.innerHTML = html;
+}
+
+// ============================================
+// DRAG & DROP FUNCTIONS FOR DESKTOP ICONS
+// ============================================
+
+var draggedItem = null;
+var draggedIndex = null;
+
+function dragStart(event) {
+    draggedItem = event.target.closest('.desktop-icon');
+    if (!draggedItem) return;
+    
+    var index = parseInt(draggedItem.getAttribute('data-index'));
+    draggedIndex = index;
+    
+    event.dataTransfer.setData('text/plain', draggedItem.getAttribute('data-id'));
+    event.dataTransfer.effectAllowed = 'move';
+    
+    setTimeout(function() {
+        if (draggedItem) {
+            draggedItem.style.opacity = '0.5';
+            draggedItem.classList.add('dragging');
+        }
+    }, 0);
+}
+
+function dragOver(event) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    
+    var target = event.target.closest('.desktop-icon');
+    if (target && target !== draggedItem) {
+        document.querySelectorAll('.desktop-icon').forEach(function(el) {
+            el.style.border = 'none';
+        });
+        target.style.border = '2px dashed #fff';
+        target.style.borderRadius = '4px';
+    }
+}
+
+function drop(event) {
+    event.preventDefault();
+    
+    var target = event.target.closest('.desktop-icon');
+    if (!target || target === draggedItem) {
+        clearDragStyles();
+        return;
+    }
+    
+    var targetIndex = parseInt(target.getAttribute('data-index'));
+    
+    if (draggedIndex !== null && draggedIndex !== targetIndex) {
+        var currentOrder = JSON.parse(localStorage.getItem('sarahos-icon-order')) || iconOrder;
+        var draggedItemData = currentOrder.splice(draggedIndex, 1)[0];
+        currentOrder.splice(targetIndex, 0, draggedItemData);
+        
+        iconOrder = currentOrder;
+        localStorage.setItem('sarahos-icon-order', JSON.stringify(currentOrder));
+        renderIcons(currentOrder);
+    }
+    
+    clearDragStyles();
+}
+
+function dragEnd(event) {
+    clearDragStyles();
+    if (draggedItem) {
+        draggedItem.style.opacity = '1';
+        draggedItem.classList.remove('dragging');
+    }
+    draggedItem = null;
+    draggedIndex = null;
+}
+
+function clearDragStyles() {
+    document.querySelectorAll('.desktop-icon').forEach(function(el) {
+        el.style.border = 'none';
+        el.style.opacity = '1';
+        el.classList.remove('dragging');
+    });
+}
+
+function resetIconOrder() {
+    localStorage.removeItem('sarahos-icon-order');
+    renderDesktopIcons();
+    console.log('Icon order reset to default!');
 }
 
 // ============================================
@@ -445,7 +561,7 @@ function getWindowPosition(width, height) {
 }
 
 // ============================================
-// DRAG AND DROP
+// DRAG AND DROP FOR WINDOWS
 // ============================================
 
 function startDrag(event, id) {
@@ -564,6 +680,9 @@ function openWindow(id) {
     
     var configs = {
         'readme': { title: 'README.txt — Notepad', icon: '📄', width: 330, height: 260 },
+        'recycle': { title: 'Recycle Bin', icon: '🗑️', width: 320, height: 320 },
+        'apps': { title: 'Apps — My Work', icon: '📱', width: 460, height: 340 },
+        'music': { title: 'Music Player', icon: '🎵', width: 450, height: 400 },
         'calculator': { title: 'Calculator', icon: '🧮', width: 240, height: 340 },
         'paint': { title: 'Paint', icon: '🎨', width: 540, height: 400 },
         'about': { title: 'About Me — Notepad', icon: '👤', width: 380, height: 300 },
@@ -572,9 +691,7 @@ function openWindow(id) {
         'contact': { title: 'Contact Me', icon: '📧', width: 370, height: 340 },
         'settings': { title: 'Display Properties', icon: '⚙️', width: 360, height: 340 },
         'websites': { title: 'Websites — My Work', icon: '🌐', width: 480, height: 360 },
-        'posters': { title: 'Posters — My Work', icon: '🎨', width: 460, height: 340 },
-        'apps': { title: 'Apps — My Work', icon: '📱', width: 460, height: 340 },
-        'recycle': { title: 'Recycle Bin', icon: '🗑️', width: 320, height: 320 }
+        'posters': { title: 'Posters — My Work', icon: '🎨', width: 460, height: 340 }
     };
     
     var cfg = configs[id];
@@ -622,6 +739,36 @@ Or use the Start menu.
                 </div>
             `;
             
+        case 'recycle':
+            var files = ['portfolio_v1.fig', 'portfolio_v2.fig', 'portfolio_final.fig', 
+                        'portfolio_final_final.fig', 'portfolio_LAST.fig', 'portfolio_REAL_LAST.fig',
+                        'portfolio_FINAL_v2.fig', 'portfolio_REAL_THIS_TIME.fig'];
+            var fileHtml = '';
+            for (var i = 0; i < files.length; i++) {
+                var file = files[i];
+                var size = Math.floor(Math.random() * 900 + 100);
+                fileHtml += `
+                    <div style="display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid #f0f0f0;font-size:11px;">
+                        <span>🗑️</span>
+                        <span style="flex:1;">${file}</span>
+                        <span style="color:#aaa;font-size:10px;">${size} KB</span>
+                    </div>
+                `;
+            }
+            return `
+                <div style="height:100%;background:#fff;display:flex;flex-direction:column;">
+                    <div style="background:#f0f4ff;border-bottom:1px solid #9ab;padding:4px 8px;font-size:10px;color:#444;">
+                        🗑️ Recycle Bin — ${files.length} deleted items
+                    </div>
+                    <div style="flex:1;overflow-y:auto;">
+                        ${fileHtml}
+                    </div>
+                    <div style="padding:8px;font-size:10px;color:#888;text-align:center;font-style:italic;border-top:1px solid #eee;">
+                        The process of elimination is its own kind of design.
+                    </div>
+                </div>
+            `;
+            
         case 'calculator':
             return `
                 <div style="height:100%;background:#ece9d8;display:flex;align-items:center;justify-content:center;padding:4px;">
@@ -633,6 +780,57 @@ Or use the Start menu.
             return `
                 <div style="height:100%;background:#ece9d8;display:flex;align-items:center;justify-content:center;padding:4px;">
                     <iframe src="paint.html" style="width:100%;height:100%;border:none;background:#ece9d8;border-radius:2px;"></iframe>
+                </div>
+            `;
+            
+        case 'music':
+            return `
+                <div style="padding:20px;height:100%;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow-y:auto;">
+                    <div style="font-size:48px;margin-bottom:10px;">🎵</div>
+                    <h3 style="margin-bottom:15px;color:#fff;">Music Player</h3>
+                    
+                    <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px 15px;margin-bottom:8px;width:100%;max-width:350px;display:flex;align-items:center;gap:12px;border-left:3px solid #e74c8c;">
+                        <img src="assets/music/song1.jpg" alt="Song 1" 
+                             style="width:40px;height:40px;border-radius:4px;object-fit:cover;"
+                             onerror="this.style.display='none';">
+                        <div style="flex:1;text-align:left;">
+                            <div style="font-size:12px;font-weight:600;color:#fff;">Song Title 1</div>
+                            <div style="font-size:9px;color:#888;">Artist Name</div>
+                        </div>
+                        <button onclick="playMusic('song1')" style="background:#e74c8c;color:#fff;border:none;padding:5px 12px;border-radius:15px;cursor:pointer;font-size:11px;">▶</button>
+                    </div>
+                    
+                    <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px 15px;margin-bottom:8px;width:100%;max-width:350px;display:flex;align-items:center;gap:12px;border-left:3px solid #3498db;">
+                        <img src="assets/music/song2.jpg" alt="Song 2" 
+                             style="width:40px;height:40px;border-radius:4px;object-fit:cover;"
+                             onerror="this.style.display='none';">
+                        <div style="flex:1;text-align:left;">
+                            <div style="font-size:12px;font-weight:600;color:#fff;">Song Title 2</div>
+                            <div style="font-size:9px;color:#888;">Artist Name</div>
+                        </div>
+                        <button onclick="playMusic('song2')" style="background:#3498db;color:#fff;border:none;padding:5px 12px;border-radius:15px;cursor:pointer;font-size:11px;">▶</button>
+                    </div>
+                    
+                    <div style="background:rgba(255,255,255,0.05);border-radius:8px;padding:10px 15px;margin-bottom:8px;width:100%;max-width:350px;display:flex;align-items:center;gap:12px;border-left:3px solid #2ecc71;">
+                        <img src="assets/music/song3.jpg" alt="Song 3" 
+                             style="width:40px;height:40px;border-radius:4px;object-fit:cover;"
+                             onerror="this.style.display='none';">
+                        <div style="flex:1;text-align:left;">
+                            <div style="font-size:12px;font-weight:600;color:#fff;">Song Title 3</div>
+                            <div style="font-size:9px;color:#888;">Artist Name</div>
+                        </div>
+                        <button onclick="playMusic('song3')" style="background:#2ecc71;color:#fff;border:none;padding:5px 12px;border-radius:15px;cursor:pointer;font-size:11px;">▶</button>
+                    </div>
+                    
+                    <div style="display:flex;gap:10px;margin-top:10px;">
+                        <button onclick="pauseMusic()" style="background:#333;color:#fff;border:none;padding:6px 20px;border-radius:20px;cursor:pointer;font-size:12px;">⏸ Pause</button>
+                        <button onclick="stopMusic()" style="background:#c83030;color:#fff;border:none;padding:6px 20px;border-radius:20px;cursor:pointer;font-size:12px;">⏹ Stop</button>
+                    </div>
+                    
+                    <div style="background:rgba(255,255,255,0.05);padding:6px 15px;border-radius:8px;margin-top:8px;width:100%;max-width:350px;">
+                        <span id="music-status" style="font-size:10px;color:#888;">⏸ Not playing</span>
+                    </div>
+                    <p style="font-size:8px;color:#444;margin-top:6px;">Add music files to assets/music/</p>
                 </div>
             `;
             
@@ -769,10 +967,13 @@ Or use the Start menu.
             for (var i = 0; i < data.wallpapers.length; i++) {
                 var wp = data.wallpapers[i];
                 var selected = currentWallpaper === wp.id ? ' selected' : '';
-                var preview = "url('" + wp.file + "')";
+                
+                // Use the actual image for preview
+                var previewStyle = "background: url('" + wp.file + "') center/cover no-repeat;";
+                
                 wpHtml += `
                     <div class="wallpaper-card${selected}" onclick="setWallpaper('${wp.id}')">
-                        <div class="wallpaper-preview" style="background-image: ${preview}; background-size: cover; background-position: center;"></div>
+                        <div class="wallpaper-preview" style="${previewStyle}"></div>
                         <span>${wp.name}</span>
                     </div>
                 `;
@@ -784,6 +985,12 @@ Or use the Start menu.
                         ${wpHtml}
                     </div>
                     <p style="font-size:9px;color:#888;margin-top:8px;">Click a wallpaper to apply it</p>
+                    
+                    <hr style="margin:12px 0;border-color:#ddd;">
+                    
+                    <button onclick="resetIconOrder()" style="background:#333;color:#fff;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;font-size:11px;width:100%;">
+                        🔄 Reset Desktop Icon Order
+                    </button>
                 </div>
             `;
             
@@ -795,35 +1002,6 @@ Or use the Start menu.
             
         case 'apps':
             return renderProjects(data.projects.apps, 'Apps');
-            
-        case 'recycle':
-            var files = ['portfolio_v1.fig', 'portfolio_v2.fig', 'portfolio_final.fig', 
-                        'portfolio_final_final.fig', 'portfolio_LAST.fig', 'portfolio_REAL_LAST.fig'];
-            var fileHtml = '';
-            for (var i = 0; i < files.length; i++) {
-                var file = files[i];
-                var size = Math.floor(Math.random() * 900 + 100);
-                fileHtml += `
-                    <div style="display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid #f0f0f0;font-size:11px;">
-                        <span>🗑️</span>
-                        <span style="flex:1;">${file}</span>
-                        <span style="color:#aaa;font-size:10px;">${size} KB</span>
-                    </div>
-                `;
-            }
-            return `
-                <div style="height:100%;background:#fff;display:flex;flex-direction:column;">
-                    <div style="background:#f0f4ff;border-bottom:1px solid #9ab;padding:4px 8px;font-size:10px;color:#444;">
-                        🗑️ Recycle Bin — ${files.length} deleted items
-                    </div>
-                    <div style="flex:1;overflow-y:auto;">
-                        ${fileHtml}
-                    </div>
-                    <div style="padding:8px;font-size:10px;color:#888;text-align:center;font-style:italic;border-top:1px solid #eee;">
-                        The process of elimination is its own kind of design.
-                    </div>
-                </div>
-            `;
             
         default:
             return '<div class="window-content">Content not found</div>';
@@ -935,14 +1113,12 @@ function openProject(id) {
     
     var content = `
         <div style="padding:14px;height:100%;overflow-y:auto;background:#f5f5f5;">
-            <!-- Project Image -->
             <div style="background:#fff;border-radius:4px;padding:10px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.1);">
                 <img src="${proj.image}" alt="${proj.title}" 
                      style="width:100%;height:auto;max-height:200px;object-fit:contain;border-radius:4px;"
                      onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'padding:20px;text-align:center;color:#999;\\'><span style=\\'font-size:32px;\\'>🌐</span><br>Image not available<br><span style=\\'font-size:10px;color:#ccc;\\'>${proj.image}</span></div>'">
             </div>
             
-            <!-- Project Info -->
             <div style="background:#fff;border-radius:4px;padding:15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.1);">
                 <h2 style="font-size:16px;color:#1a1a3a;margin-bottom:2px;">${proj.title}</h2>
                 <p style="font-size:11px;color:#666;margin-bottom:8px;">${proj.subtitle || ''}</p>
@@ -952,7 +1128,6 @@ function openProject(id) {
                 </div>
             </div>
             
-            <!-- Challenge & Solution -->
             ${proj.challenge ? `
             <div style="background:#fff;border-radius:4px;padding:15px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.1);">
                 <p style="font-size:11px;font-weight:600;color:#1a1a3a;">💡 Challenge:</p>
@@ -962,7 +1137,6 @@ function openProject(id) {
             </div>
             ` : ''}
             
-            <!-- Buttons -->
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <a href="${proj.link}" target="_blank" style="flex:1;text-decoration:none;">
                     <button class="download-btn" style="width:100%;cursor:pointer;background:#1e54c0;">
@@ -980,10 +1154,6 @@ function openProject(id) {
     
     createWindow('project-' + id, proj.title + ' — Internet Explorer', '🌐', content, 440, 380);
 }
-
-// ============================================
-// OPEN POSTER - FIXED TO SHOW IMAGES
-// ============================================
 
 function openPoster(id) {
     console.log('Opening poster:', id);
@@ -1025,38 +1195,74 @@ function openPoster(id) {
 }
 
 // ============================================
-// WALLPAPER FUNCTIONS
+// WALLPAPER FUNCTIONS - WITH 10 WALLPAPERS
 // ============================================
 
 function setWallpaper(id) {
     console.log('Setting wallpaper:', id);
-    var data = window.PORTFOLIO_DATA;
-    if (!data) return;
     
-    var wallpaper = null;
-    for (var i = 0; i < data.wallpapers.length; i++) {
-        if (data.wallpapers[i].id === id) {
-            wallpaper = data.wallpapers[i];
-            break;
+    // Find the wallpaper data from PORTFOLIO_DATA
+    var wpData = null;
+    if (typeof PORTFOLIO_DATA !== 'undefined' && PORTFOLIO_DATA.wallpapers) {
+        for (var i = 0; i < PORTFOLIO_DATA.wallpapers.length; i++) {
+            if (PORTFOLIO_DATA.wallpapers[i].id === id) {
+                wpData = PORTFOLIO_DATA.wallpapers[i];
+                break;
+            }
         }
     }
-    if (!wallpaper) return;
-    
-    currentWallpaper = id;
     
     var wp = document.getElementById('wp');
-    if (wp) {
-        wp.style.backgroundImage = "url('" + wallpaper.file + "')";
-        wp.style.backgroundSize = 'cover';
-        wp.style.backgroundPosition = 'center';
+    if (!wp) {
+        console.error('Wallpaper element not found!');
+        return;
     }
     
-    OS.className = 'wp-' + wallpaper.style;
+    // If we have image data, use the image
+    if (wpData && wpData.file) {
+        console.log('Loading wallpaper image:', wpData.file);
+        
+        // Set the background to the image
+        wp.style.backgroundImage = 'url("' + wpData.file + '")';
+        wp.style.backgroundSize = 'cover';
+        wp.style.backgroundPosition = 'center';
+        wp.style.backgroundRepeat = 'no-repeat';
+        
+        // Remove any gradient classes
+        OS.className = '';
+        
+    } else {
+        // Fallback to gradient colors if image not found
+        console.log('No image found for wallpaper:', id, 'using gradient fallback');
+        var colors = {
+            // Original 4 wallpapers
+            'xp': 'linear-gradient(180deg, #245edb 0%, #3a7bd5 40%, #57a832 40%, #3d7a1f 100%)',
+            'luna': 'linear-gradient(160deg, #0f2744 0%, #1a4a7a 50%, #0f2744 100%)',
+            'dark': 'radial-gradient(ellipse at 30% 40%, #0a0f2e 0%, #000510 100%)',
+            'purple': 'linear-gradient(135deg, #0d0621 0%, #2d1060 40%, #1a0d3e 100%)',
+            // 6 New wallpapers
+            'nature': 'linear-gradient(135deg, #1a472a 0%, #2d6a4f 40%, #40916c 100%)',
+            'ocean': 'linear-gradient(135deg, #023e8a 0%, #0077b6 40%, #00b4d8 100%)',
+            'sunset': 'linear-gradient(135deg, #e76f51 0%, #f4a261 40%, #e9c46a 100%)',
+            'forest': 'linear-gradient(135deg, #0d1f0d 0%, #1a3a1a 40%, #2d5a2d 100%)',
+            'city': 'linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 40%, #2a2a5a 100%)',
+            'abstract': 'linear-gradient(135deg, #2d1b69 0%, #6c2d82 40%, #b83a8a 100%)'
+        };
+        
+        if (colors[id]) {
+            wp.style.background = colors[id];
+            wp.style.backgroundImage = 'none';
+            wp.style.backgroundSize = 'auto';
+        }
+    }
+    
+    currentWallpaper = id;
     
     try {
         localStorage.setItem('sarahos-wallpaper', id);
     } catch(e) {}
     
+    // Update UI
     var cards = document.querySelectorAll('.wallpaper-card');
     for (var i = 0; i < cards.length; i++) {
         cards[i].classList.remove('selected');
@@ -1064,6 +1270,81 @@ function setWallpaper(id) {
         if (onclick && onclick.indexOf("'" + id + "'") !== -1) {
             cards[i].classList.add('selected');
         }
+    }
+    
+    console.log('✅ Wallpaper applied:', id);
+}
+
+// ============================================
+// MUSIC PLAYER FUNCTIONS
+// ============================================
+
+var musicPlayer = null;
+var currentSong = '';
+
+function playMusic(songId) {
+    try {
+        if (musicPlayer) {
+            musicPlayer.pause();
+            musicPlayer.currentTime = 0;
+        }
+        
+        currentSong = songId;
+        var songFile = 'assets/music/' + songId + '.mp3';
+        musicPlayer = new Audio(songFile);
+        musicPlayer.loop = true;
+        musicPlayer.play();
+        
+        var status = document.getElementById('music-status');
+        if (status) {
+            var songNames = {
+                'song1': 'Song Title 1',
+                'song2': 'Song Title 2',
+                'song3': 'Song Title 3'
+            };
+            status.textContent = '▶ Playing: ' + (songNames[songId] || songId);
+            status.style.color = '#4caf50';
+        }
+    } catch(e) {
+        alert('No music file found!\n\nPlease add:\nassets/music/' + songId + '.mp3');
+    }
+}
+
+function pauseMusic() {
+    if (musicPlayer) {
+        musicPlayer.pause();
+        var status = document.getElementById('music-status');
+        if (status) {
+            status.textContent = '⏸ Paused';
+            status.style.color = '#ff9800';
+        }
+    }
+}
+
+function stopMusic() {
+    if (musicPlayer) {
+        musicPlayer.pause();
+        musicPlayer.currentTime = 0;
+        var status = document.getElementById('music-status');
+        if (status) {
+            status.textContent = '⏹ Stopped';
+            status.style.color = '#888';
+        }
+        currentSong = '';
+    }
+}
+
+// ============================================
+// STICKY NOTE FUNCTIONS
+// ============================================
+
+function hideStickyNote() {
+    var note = document.getElementById('sticky-note');
+    if (note) {
+        note.classList.add('hidden');
+        setTimeout(function() {
+            note.style.display = 'none';
+        }, 300);
     }
 }
 
@@ -1117,7 +1398,7 @@ setTimeout(function() {
         setTimeout(function() {
             if (typeof openWindow === 'function') {
                 try {
-                    openWindow('readme');
+                    openWindow('about');
                 } catch(e) {
                     console.error('Emergency open failed:', e);
                 }
